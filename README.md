@@ -1,27 +1,26 @@
-# Balikar – správce balíčků
+# Balikar – Package Manager
 
-Správce balíčků sestavující ze zdrojových kódů, inspirovaný projektem Linux From Scratch (LFS), využívající libsolv pro řešení závislostí.
-Balikar byl vyvíjen na systému Debian 12 (Bookworm).
+A source-based package manager inspired by Linux From Scratch (LFS), using libsolv for dependency resolution.
+Balikar was developed on Debian 12 (Bookworm).
 
+*This repository is a mirror of the university project repository.*
 
-*jde o mirror školního repa*
+## Features
 
-## Funkce
+- **Dependency resolution** using libsolv (the same engine used by Zypper and DNF)
+- **Building from source** (LFS-style)
+- **Remote repositories** (GitHub, HTTP/HTTPS)
+- **Multiple repositories** with configurable priorities
+- **Staging environment** for safe builds ($DESTDIR)
+- **Custom build scripts** (.build) and installation hooks (.install)
 
-- **Řešení závislostí** pomocí libsolv (stejný engine jako zypper, dnf)
-- **Sestavení ze zdrojů** (LFS styl)
-- **Vzdálené repozitáře** (GitHub, HTTP/HTTPS)
-- **Více repozitářů** s prioritami
-- **Staging prostředí** pro bezpečné sestavení ($DESTDIR)
-- **Vlastní build skripty** (.build) a install hooky (.install)
+## Quick Start
 
-## Rychlý start
+### Installation Options
 
-### Možnosti instalace
+#### Option 1: Prebuilt Binary (with Bundled Libraries)
 
-#### Možnost 1: Předkompilovaná binárka (s přibalenou knihovnou)
-
-**Požadavky – systémové balíky:**
+**Requirements – system packages:**
 ```bash
 # Debian/Ubuntu
 sudo apt install libcurl4 libjansson4 libarchive13 patchelf
@@ -30,97 +29,96 @@ sudo apt install libcurl4 libjansson4 libarchive13 patchelf
 sudo dnf install libcurl jansson libarchive patchelf
 ```
 
-**Instalace Balikaru:**
+**Installing Balikar:**
 ```bash
-# Klonuj repozitář
+# Clone the repository
 git clone https://gitlab.fel.cvut.cz/placeja5/proj6_balikar.git
 cd proj6_balikar
 
-# Systémová instalace (doporučeno)
+# System-wide installation (recommended)
 sudo sh run_scripts/install/install_prebuilt.sh
 
-# nebo instalace pro aktuálního uživatele
+# Or install for the current user
 sh run_scripts/install/install_prebuilt.sh
 ```
 
-#### Možnost 2: Statická binárka (jediný soubor, funguje kdekoli)
+#### Option 2: Static Binary (Single File, Runs Anywhere)
 
-**Sestavení statické binárky pomocí Alpine Docker (doporučeno):**
+**Building a static binary using Alpine Docker (recommended):**
 ```bash
-# Vyžaduje pouze nainstalovaný Docker
+# Only requires Docker to be installed
 ./run_scripts/build/build_static_alpine.sh
 
-# Instalace
+# Installation
 sudo cp balikar-static /usr/local/bin/balikar
 ```
 
-**Nebo nativní sestavení (vyžaduje statické knihovny):**
+**Alternatively, build natively (requires static libraries):**
 ```bash
-# Viz doc/STATIC_BUILD.md pro podrobné instrukce
+# See doc/STATIC_BUILD.md for detailed instructions
 ./run_scripts/build/build_static.sh
 ```
 
-**Výhody statické binárky:**
-- Jediný soubor, žádné závislosti
-- Funguje na jakékoli linuxové distribuci
-- Není potřeba distribuovat adresář lib/
-- Vhodné pro embedded systémy nebo kontejnery
+**Advantages of the static binary:**
+- Single file with no dependencies
+- Runs on any Linux distribution
+- No need to distribute the lib/ directory
+- Suitable for embedded systems or containers
 
-**Ruční sestavení:**
+**Manual build:**
 ```bash
-# Sestavení (vyžaduje libsolv, jansson, curl, openssl)
+# Build (requires libsolv, jansson, curl, openssl)
 cmake -B build
 cmake --build build
 
-# Konfigurace repozitářů (systémová)
+# System-wide repository configuration
 sudo mkdir -p /etc/balikar
 sudo cp repos.conf /etc/balikar/repos.conf
 
-# nebo konfigurace pro aktuálního uživatele
+# Or configure repositories for the current user
 mkdir -p ~/.config/balikar
 cp repos.conf ~/.config/balikar/repos.conf
 
-# Výpis dostupných balíčků
+# List available packages
 ./build/balikar repo list
 ```
 
-### Základní použití
+### Basic Usage
 
 ```bash
-# Instalace balíčku (s automatickým řešením závislostí)
+# Install a package (with automatic dependency resolution)
 ./build/balikar install gzip
 
-# Sestavení ze zdrojů
+# Build from source
 ./build/balikar build gcc
 
-# Zobrazení informací o balíčku
+# Display package information
 ./build/balikar show bash
 
-# Dry-run (zobrazení co by se stalo)
+# Dry run (preview what would happen)
 ./build/balikar install gcc --dry-run
 ```
 
-## Správa repozitářů
+## Repository Management
 
 ```bash
-# Výpis všech konfigurovaných repozitářů
+# List all configured repositories
 ./build/balikar repos
 
-# Výpis konfigurovaných repozitářů (alternativa)
+# List configured repositories (alternative)
 ./build/balikar repo list
 
-# Aktualizace metadat repozitáře
-./build/balikar repo-update              # Aktualizuje primární repozitář
-./build/balikar repo-update --repo=./repo  # Aktualizuje konkrétní repozitář
-
+# Update repository metadata
+./build/balikar repo-update              # Update the primary repository
+./build/balikar repo-update --repo=./repo  # Update a specific repository
 ```
 
-### Konfigurační soubory
+### Configuration Files
 
-- **Uživatelská konfigurace**: `~/.config/balikar/repos.conf` (nejvyšší priorita)
-- **Systémová konfigurace**: `/etc/balikar/repos.conf` (záloha)
+- **User configuration**: `~/.config/balikar/repos.conf` (highest priority)
+- **System-wide configuration**: `/etc/balikar/repos.conf` (fallback)
 
-**Příklad konfigurace:**
+**Example configuration:**
 ```ini
 [balikar-official]
 url = https://raw.githubusercontent.com/JanPL00/balikar-repository/main
@@ -133,17 +131,17 @@ priority = 50
 enabled = true
 ```
 
-## Sestavení a zprovoznění
+## Building and Installation
 
-Balikar lze získat a spustit třemi způsoby. Jejich podmínky a postup jsou popsány níže.
+There are three ways to obtain and run Balikar. The requirements and procedures for each approach are described below.
 
 ---
 
-### Cesta 1: Předkompilovaná binárka (nejjednodušší)
+### Method 1: Prebuilt Binary (Easiest)
 
-Repozitář obsahuje předkompilovanou binárku spolu s adresářem `lib/`, který obsahuje potřebné knihovny (zejména libsolv s `ENABLE_CONDA=ON`), jež nejsou součástí standardních distribucí. Není potřeba Conda ani kompilátor.
+The repository contains a prebuilt binary along with a `lib/` directory containing the required libraries (in particular, libsolv built with `ENABLE_CONDA=ON`) that are not included in standard distributions. Neither Conda nor a compiler is required.
 
-**Požadavky – systémové balíky:**
+**Requirements – system packages:**
 ```bash
 # Debian/Ubuntu
 sudo apt install libcurl4 libjansson4 libarchive13 patchelf
@@ -152,27 +150,27 @@ sudo apt install libcurl4 libjansson4 libarchive13 patchelf
 sudo dnf install libcurl jansson libarchive patchelf
 ```
 
-**Postup:**
+**Procedure:**
 ```bash
 git clone https://gitlab.fel.cvut.cz/placeja5/proj6_balikar.git
 cd proj6_balikar
 
-sudo sh run_scripts/install/install_prebuilt.sh   # systémová instalace (doporučeno)
-# nebo
-sh run_scripts/install/install_prebuilt.sh        # instalace pro aktuálního uživatele
+sudo sh run_scripts/install/install_prebuilt.sh   # System-wide installation (recommended)
+# Or
+sh run_scripts/install/install_prebuilt.sh        # Installation for the current user
 ```
 
-Instalační skript zkopíruje binárku do `/usr/local/bin/`, knihovny do `/usr/local/lib/balikar/` a pomocí `patchelf` nastaví RPATH tak, aby je binárka za běhu nalezla.
+The installation script copies the binary to `/usr/local/bin/` and the libraries to `/usr/local/lib/balikar/`. It then uses `patchelf` to configure RPATH so that the binary can locate the libraries at runtime.
 
 ---
 
-### Cesta 2: Dynamická kompilace ze zdrojů
+### Method 2: Dynamic Compilation from Source
 
-Binárka se sestaví linkováním vůči sdíleným knihovnám (`.so`). Libsolv musí být dostupná jako sdílená knihovna zkompilovaná s příznakem `ENABLE_CONDA=ON` – tuto podmínku splňuje **Conda** (Miniforge/Anaconda) s instalovaným prostředím obsahujícím libsolv.
+The binary is built by linking against shared libraries (`.so`). Libsolv must be available as a shared library compiled with the `ENABLE_CONDA=ON` flag. This requirement is satisfied by **Conda** (Miniforge/Anaconda) with an environment containing libsolv.
 
-**Požadavky:**
-- Nainstalovaná Conda (Miniforge) s aktivním prostředím obsahujícím libsolv
-- Systémové balíky: `libcurl`, `libjansson`, `libarchive` (vývojové verze s hlavičkovými soubory)
+**Requirements:**
+- Conda (Miniforge) installed with an active environment containing libsolv
+- System packages: `libcurl`, `libjansson`, `libarchive` (development versions with header files)
 
 ```bash
 # Debian/Ubuntu
@@ -182,32 +180,33 @@ sudo apt install libcurl4-openssl-dev libjansson-dev libarchive-dev cmake build-
 sudo dnf install libcurl-devel jansson-devel libarchive-devel cmake gcc pkg-config
 ```
 
-**Postup:**
+**Procedure:**
 ```bash
 git clone https://gitlab.fel.cvut.cz/placeja5/proj6_balikar.git
 cd proj6_balikar
 
-conda activate <tvoje-prostředí>   # CONDA_PREFIX musí být nastaven
+conda activate <your-environment>   # CONDA_PREFIX must be set
 ./run_scripts/build/build_for_distribution.sh
 sudo sh run_scripts/install/install_prebuilt.sh
 ```
 
-Skript `run_scripts/build/build_for_distribution.sh` sestaví binárku, pomocí `ldd` detekuje všechny conda-specifické sdílené knihovny a zkopíruje je do `lib/`. Výsledek je identický s Cestou 1 – distribuce pak probíhá stejným skriptem `run_scripts/install/install_prebuilt.sh`.
-> **Poznámka:** CMake tvrdě vyžaduje nastavenou proměnnou `CONDA_PREFIX`. Bez aktivního conda prostředí konfigurace selže.
+The `run_scripts/build/build_for_distribution.sh` script builds the binary, uses `ldd` to detect all Conda-specific shared libraries, and copies them into `lib/`. The resulting build is identical to the one described in Method 1 and can be distributed using the same `run_scripts/install/install_prebuilt.sh` script.
+
+> **Note:** CMake strictly requires the `CONDA_PREFIX` environment variable to be set. Without an active Conda environment, configuration will fail.
 
 ---
 
-### Cesta 3: Statická kompilace ze zdrojů
+### Method 3: Static Compilation from Source
 
-Veškeré závislosti jsou zalinkovány přímo do binárky. Výsledkem je jediný přenositelný soubor bez jakékoli závislosti na systémových nebo conda knihovnách.
+All dependencies are linked directly into the binary. The result is a single portable file with no dependency on system or Conda libraries.
 
-#### Varianta A: S Condou
+#### Option A: With Conda
 
-Nejjednodušší cesta ke statické binárce, pokud máte Conda k dispozici.
+The easiest way to obtain a static binary if Conda is available.
 
-**Požadavky:**
-- Aktivní Conda prostředí s libsolv
-- Statické verze systémových knihoven: `libcurl`, `libjansson`, `libarchive`, `libssl`, `zlib` a jejich statické archívy (`.a`)
+**Requirements:**
+- An active Conda environment containing libsolv
+- Static versions of the system libraries: `libcurl`, `libjansson`, `libarchive`, `libssl`, `zlib`, including their static archives (`.a`)
 
 ```bash
 # Debian/Ubuntu
@@ -221,23 +220,23 @@ sudo dnf install libcurl-devel jansson-devel libarchive-devel \
                  cmake gcc glibc-static
 ```
 
-**Postup:**
+**Procedure:**
 ```bash
-conda activate <tvoje-prostředí>
+conda activate <your-environment>
 ./run_scripts/build/build_static.sh
 sudo cp balikar-static /usr/local/bin/balikar
 ```
 
-#### Varianta B: Bez Condy (ruční příprava libsolv + libcurl)
+#### Option B: Without Conda (Manually Building libsolv and libcurl)
 
-Pokud Conda není k dispozici, je nutné **libsolv i libcurl** zkompilovat staticky ze zdrojů. Distribuční `libcurl.a` (Debian/RHEL) je sestavena s mnoha rozšířeními (gssapi, ldap, brotli, idn2, nghttp2, ssh2, rtmp, zstd, …), která balikar **vůbec nepoužívá** — balikar volá libcurl jen pro jednoduché HTTPS GET. Linkování proti distribuční verzi by buď selhalo na chybějící `.a` extras, nebo by binárku nafouklo o megabajty zbytečného kódu. Conda libcurl je z téhož důvodu sestavena minimalisticky — Variant B postup to napodobuje.
+If Conda is not available, **both libsolv and libcurl** must be compiled statically from source. The distribution-provided `libcurl.a` (Debian/RHEL) is built with numerous extensions (gssapi, ldap, brotli, idn2, nghttp2, ssh2, rtmp, zstd, etc.) that Balikar **does not use at all**. Balikar only uses libcurl for simple HTTPS GET requests. Linking against the distribution-provided version would either fail due to missing additional `.a` libraries or increase the binary size by several megabytes of unnecessary code. Conda's libcurl is built with a minimal feature set for the same reason. Option B replicates this approach.
 
-Proměnná `CONDA_PREFIX` slouží jen jako prefix, kam CMake hledá `.a` knihovny — nesouvisí s Condou jako takovou.
+The `CONDA_PREFIX` environment variable is used solely as the prefix under which CMake searches for `.a` libraries. It is not tied to Conda itself.
 
 ```bash
-PREFIX=/usr/local   # nebo libovolný jiný prefix s právy zápisu
+PREFIX=/usr/local   # Or any other writable prefix
 
-# 1. Statická libsolv (s ENABLE_CONDA=ON kvůli conda metadatovému formátu)
+# 1. Static libsolv (with ENABLE_CONDA=ON for the Conda metadata format)
 git clone https://github.com/openSUSE/libsolv.git
 cd libsolv && mkdir build && cd build
 cmake .. -DBUILD_SHARED_LIBS=OFF -DENABLE_STATIC=ON -DENABLE_CONDA=ON \
@@ -245,7 +244,7 @@ cmake .. -DBUILD_SHARED_LIBS=OFF -DENABLE_STATIC=ON -DENABLE_CONDA=ON \
 make -j$(nproc) && sudo make install
 cd ../..
 
-# 2. Minimalistická statická libcurl (jen ssl/crypto/z, žádné extras)
+# 2. Minimal static libcurl (ssl/crypto/z only, no additional extensions)
 wget https://curl.se/download/curl-8.5.0.tar.xz
 tar xf curl-8.5.0.tar.xz && cd curl-8.5.0
 ./configure --prefix=$PREFIX --disable-shared --enable-static --with-openssl \
@@ -255,26 +254,25 @@ tar xf curl-8.5.0.tar.xz && cd curl-8.5.0
 make -j$(nproc) && sudo make install
 cd ..
 
-# 3. Statický build balikaru
-cd /cesta/k/proj6_balikar
+# 3. Static build of Balikar
+cd /path/to/proj6_balikar
 export CONDA_PREFIX=$PREFIX
 ./run_scripts/build/build_static.sh
 sudo cp balikar-static /usr/local/bin/balikar
 ```
 
-Pokud by uživatel zapomněl na krok 2 a nasměroval `CONDA_PREFIX` na prefix s distribuční `libcurl.a`, `build_static.sh` selže s čitelnou chybou a vypíše přesně tento postup.
+If step 2 is skipped and `CONDA_PREFIX` points to a prefix containing the distribution-provided `libcurl.a`, `build_static.sh` will fail with a clear error message and display these exact instructions.
 
-#### Varianta C: Alpine Docker (bez Condy, bez ručního nastavení), DOPORUČENÉ
+#### Option C: Alpine Docker (No Conda or Manual Setup Required) – RECOMMENDED
 
-Doporučená cesta pro reprodukovatelný build nezávislý na host systému. Alpine Linux používá musl libc, pro které je statické linkování standardní praxí a nevznikají problémy s DNS (na rozdíl od glibc). Uvnitř kontejneru se libsolv automaticky zkompiluje ze zdrojů.
-Jde o sestavení na základě dockerfile proj6_balikar/tests/docker-tests/alpine.
+The recommended approach for a reproducible build that is independent of the host system. Alpine Linux uses musl libc, for which static linking is standard practice and does not cause DNS issues (unlike glibc). Libsolv is automatically compiled from source inside the container.
 
+The build is based on the Dockerfile located in `proj6_balikar/tests/docker-tests/alpine`.
 
-**Požadavky:** pouze Docker.
-
+**Requirements:** Docker only.
 
 ```bash
-cd /cesta/k/proj6_balikar
+cd /path/to/proj6_balikar
 docker build -f tests/docker-tests/alpine/Dockerfile.alpine -t balikar-static-builder .
 
 docker create --name tmp balikar-static-builder
@@ -282,39 +280,39 @@ docker cp tmp:/usr/local/bin/balikar ./balikar-static
 docker rm tmp
 ```
 
-## Repozitář balíčků
+## Package Repository
 
-Oficiální balíčky: [github.com/JanPL00/balikar-repository](https://github.com/JanPL00/balikar-repository)
+Official packages: [github.com/JanPL00/balikar-repository](https://github.com/JanPL00/balikar-repository)
 
-## Dokumentace
+## Documentation
 
-### Uživatelské příručky
+### User Guides
 
-- **[Uživatelský manuál](doc/manual.txt)** – Přehled příkazů, options, use cases, troubleshooting
-- **[Správa repozitářů](doc/repo/README.md)** – Konfigurace, vzdálené repozitáře, multi-source fallback, CLI příkazy
-- **[Příklad konfigurace repos.conf](doc/repo/repos.conf.example)** – Okomentovaný příklad konfiguračního souboru
+- **[User Manual](doc/manual.txt)** – Overview of commands, options, use cases, and troubleshooting
+- **[Repository Management](doc/repo/README.md)** – Configuration, remote repositories, multi-source fallback, and CLI commands
+- **[Example repos.conf Configuration](doc/repo/repos.conf.example)** – Annotated example configuration file
 
-### Dokumentace pro vývojáře
+### Developer Documentation
 
-- **[Implementace builderu](doc/balikar/builder.txt)** – Podrobnosti build systému
-- **[Podrobnosti parseru](doc/balikar/parser.txt)** – Parsování metadat a načítání repozitářů
-- **[Implementace solveru](doc/balikar/solver.txt)** – Řešení závislostí
-- **[Downloader](doc/balikar/downloader.txt)** – Stahování a ověřování balíčků
-- **[Testování](tests/README.md)** – Možnosti testování programu a základní troubleshooting
+- **[Builder Implementation](doc/balikar/builder.txt)** – Build system details
+- **[Parser Details](doc/balikar/parser.txt)** – Metadata parsing and repository loading
+- **[Solver Implementation](doc/balikar/solver.txt)** – Dependency resolution
+- **[Downloader](doc/balikar/downloader.txt)** – Package downloading and verification
+- **[Testing](tests/README.md)** – Testing options and basic troubleshooting
 
-### Organizace zdrojových souborů
+### Source Code Structure
 
 ```
 src/
 ├── balikar/
-│   ├── main.c                    # dispatcher
+│   ├── main.c                    # Dispatcher
 │   ├── command_context.c         # Context lifecycle
 │   ├── command_registry.c        # Registry + dispatch
-│   ├── builder.c                 # BUILD fáze
-│   ├── downloader.c              # DOWNLOAD fáze
-│   ├── installer.c               # INSTALL fáze
-│   ├── parser.c                  # PARSE fáze
-│   ├── solver.c                  # SOLVE fáze
+│   ├── builder.c                 # BUILD phase
+│   ├── downloader.c              # DOWNLOAD phase
+│   ├── installer.c               # INSTALL phase
+│   ├── parser.c                  # PARSE phase
+│   ├── solver.c                  # SOLVE phase
 │   ├── commands/
 │   │   ├── cmd_install.c         # install + build
 │   │   ├── cmd_download.c        # download
@@ -322,7 +320,7 @@ src/
 │   │   ├── cmd_remove.c          # remove
 │   │   ├── cmd_autoremove.c      # autoremove
 │   │   ├── cmd_repos.c           # repos
-│   │   ├── cmd_repo.c            # repo subpříkazy
+│   │   ├── cmd_repo.c            # repo subcommands
 │   │   ├── cmd_repo_update.c     # repo-update
 │   │   └── cmd_clean_cache.c     # clean-cache
 │   └── includes/
@@ -330,12 +328,11 @@ src/
 │       ├── command_registry.h
 │       └── command.h
 ├── common/
-│   ├── common.c / common.h       # Sdílené typy, log_*, error codes
-│   ├── config.c / config.h       # Správa konfigurace repozitářů
+│   ├── common.c / common.h       # Shared types, log_*, error codes
+│   ├── config.c / config.h       # Repository configuration management
 └── utils/
     ├── cli_helpers.c             # user_confirm(), CLI utilities
     ├── print.c                   # display_transaction(), progress bar
     ├── string_helpers.c          # String utilities
-    └── system_helpers.c          # set_system_arch(), systémové helpers
+    └── system_helpers.c          # set_system_arch(), system helpers
 ```
-
